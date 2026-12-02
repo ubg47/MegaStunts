@@ -211,47 +211,21 @@ document.body.appendChild(script);
 
 async function InitYSDK() {
     try {
-        if (LocalHost()) {
-            console.log("Localhost detected. Skipping Yandex SDK.");
-            return;
-        }
-
         if (typeof YaGames === "undefined") {
-            throw new Error("YaGames SDK is not loaded!");
+            throw new Error("Yandex Games SDK failed to load");
         }
 
-        console.log("Initializing Yandex SDK...");
+        const ysdk = await YaGames.init();
 
-        ysdk = await YaGames.init();
+        window.ysdk = ysdk;
 
-        console.log("Yandex SDK initialized!");
+        console.log("Yandex SDK initialized successfully!");
 
-        FullAdShow();
-
-        cloudSaves = await LoadCloud();
-        console.log("Init Storage ysdk");
-
-        paymentsData = await GetPayments();
-        console.log("Init Payments ysdk");
-
-        InitLeaderboards();
-        console.log("Init Leaderboards");
-
-        environmentData = await RequestingEnvironmentData();
-        console.log("Init Environment ysdk");
-
-        playerData = await InitPlayer();
-        console.log("Init Player ysdk");
-
-    } catch (e) {
-        console.error("CRASH Initialization SDK:", e);
+        return ysdk;
+    } catch (error) {
+        console.error("CRASH Initialization SDK:", error);
     }
-
-    // Start Unity whether Yandex initialization succeeded or failed.
-    StartUnityInstance_IfUnloaded();
 }
-
-InitYSDK();
         async function InitYSDK() {
             try {
                 if (LocalHost()) return;
