@@ -22,12 +22,15 @@ window.ysdk = window.ysdk || null;
         }
 
         try {
-            window.ysdk = await YaGames.init();
-            console.log("Yandex Games SDK initialized successfully!");
-        } catch (error) {
-            console.error("Yandex SDK initialization failed:", error);
-        }
-    };
+window.ysdk = await YaGames.init();
+
+console.log("Yandex SDK initialized!");
+
+if (window.YandexGamesSDKEnvironment) {
+    console.log("Yandex environment detected!");
+} else {
+    console.warn("Running outside Yandex Games environment.");
+}
 
     sdk.onerror = function () {
         console.error("Could not download Yandex SDK");
