@@ -136,46 +136,122 @@
             });
         }
 
-        let StartUnityInstance;
-        let myGameInstance = null;
-        let ysdk = null;
-        let player = null;
-        let payments = null;
-        let initGame = false;
-        let nowFullAdOpen = false;
+let StartUnityInstance = null;
+let myGameInstance = null;
+let ysdk = null;
+let player = null;
+let payments = null;
+let initGame = false;
+let nowFullAdOpen = false;
 
-        const script = document.createElement("script");
-        script.src = loaderUrl;
-        script.onload = () => {
-            StartUnityInstance = function () {
-                createUnityInstance(canvas, config, (progress) => {
-                    spinner.style.display = "none";
-                    progressBarEmpty.style.display = "";
-                    progressBarFull.style.width = `${100 * progress}%`;
-                }).then((unityInstance) => {
-                    myGameInstance = unityInstance;
-                    loadingCover.style.display = "none";
-                }).catch((message) => {
-                    console.error(message);
-                });
-            };
-            if (LocalHost())
-                StartUnityInstance_IfUnloaded();
-        };
+let unityLoaderReady = false;
+let unityStarted = false;
+let startRequested = false;
 
-        function StartUnityInstance_IfUnloaded() {
-            if (spinner.style.display !== "none")
-                StartUnityInstance();
+function StartUnityInstance_IfUnloaded() {
+    startRequested = true;
+
+    if (!unityLoaderReady || unityStarted || !StartUnityInstance) {
+        return;
+    }
+
+    unityStarted = true;
+    console.log("Starting Unity...");
+
+    StartUnityInstance();
+}
+
+function LocalHost() {
+    const host = window.location.hostname;
+
+    return host === "localhost" || host === "127.0.0.1";
+}
+
+function StartUnity() {
+    StartUnityInstance = function () {
+        createUnityInstance(canvas, config, (progress) => {
+            spinner.style.display = "none";
+            progressBarEmpty.style.display = "";
+
+            progressBarFull.style.width = `${100 * progress}%`;
+        }).then((unityInstance) => {
+            myGameInstance = unityInstance;
+
+            loadingCover.style.display = "none";
+
+            console.log("Unity successfully loaded!");
+
+        }).catch((message) => {
+            unityStarted = false;
+            console.error("Unity loading error:", message);
+        });
+    };
+
+    unityLoaderReady = true;
+
+    console.log("Unity loader ready!");
+
+    if (LocalHost() || startRequested) {
+        StartUnityInstance_IfUnloaded();
+    }
+}
+
+const script = document.createElement("script");
+
+script.src = loaderUrl;
+
+script.onload = StartUnity;
+
+script.onerror = () => {
+    console.error("Failed to load Unity loader:", loaderUrl);
+};
+
+document.body.appendChild(script);
+
+
+async function InitYSDK() {
+    try {
+        if (LocalHost()) {
+            console.log("Localhost detected. Skipping Yandex SDK.");
+            return;
         }
 
-        function LocalHost() {
-            var host = window.location.hostname;
-            if (host == "localhost" || host == "127.0.0.1")
-                return true;
-            else return false;
+        if (typeof YaGames === "undefined") {
+            throw new Error("YaGames SDK is not loaded!");
         }
 
-        InitYSDK();
+        console.log("Initializing Yandex SDK...");
+
+        ysdk = await YaGames.init();
+
+        console.log("Yandex SDK initialized!");
+
+        FullAdShow();
+
+        cloudSaves = await LoadCloud();
+        console.log("Init Storage ysdk");
+
+        paymentsData = await GetPayments();
+        console.log("Init Payments ysdk");
+
+        InitLeaderboards();
+        console.log("Init Leaderboards");
+
+        environmentData = await RequestingEnvironmentData();
+        console.log("Init Environment ysdk");
+
+        playerData = await InitPlayer();
+        console.log("Init Player ysdk");
+
+    } catch (e) {
+        console.error("CRASH Initialization SDK:", e);
+    }
+
+    // Start Unity whether Yandex initialization succeeded or failed.
+    StartUnityInstance_IfUnloaded();
+}
+
+InitYSDK();
         async function InitYSDK() {
             try {
                 if (LocalHost()) return;
@@ -817,8 +893,9 @@ function NotAuthorized() {
         "playerName": "unauthorized",
         "playerId": "unauthorized",
         "playerPhoto": "unknown",
-        "payingStatus": player.getPayingStatus()
+        "payingStatus": player ? player.getPayingStatus() : "unknown"
     };
+
     return JSON.stringify(authJson);
 }
 
