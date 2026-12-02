@@ -6,10 +6,32 @@
 <meta http-equiv="Content-Type" content="text/html; charset=utf-8"/>
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no"/>
 <link rel="stylesheet" href="./style.css"/>
-<script
-    src="/sdk.js"
-    onload="InitYSDK()"
-    onerror="console.error('Failed to download Yandex SDK')">
+<script>
+(function () {
+    const sdk = document.createElement("script");
+
+    sdk.src = "https://ubg47.github.io/sdk.js";
+
+    sdk.onload = async function () {
+        try {
+            if (typeof YaGames === "undefined") {
+                throw new Error("YaGames is missing after SDK download");
+            }
+
+            window.ysdk = await YaGames.init();
+
+            console.log("Yandex Games SDK initialized successfully!");
+        } catch (error) {
+            console.error("Yandex SDK initialization failed:", error);
+        }
+    };
+
+    sdk.onerror = function () {
+        console.error("Yandex Games SDK failed to download!");
+    };
+
+    document.head.appendChild(sdk);
+})();
 </script>
 <style>
         /* Убираем выделение по нажатию клавиш */
