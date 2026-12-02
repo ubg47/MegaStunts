@@ -6,6 +6,11 @@
 <meta http-equiv="Content-Type" content="text/html; charset=utf-8"/>
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no"/>
 <link rel="stylesheet" href="./style.css"/>
+<script
+    src="/sdk.js"
+    onload="InitYSDK()"
+    onerror="console.error('Failed to download Yandex SDK')">
+</script>
 <style>
         /* Убираем выделение по нажатию клавиш */
         canvas:focus {
@@ -252,20 +257,23 @@ async function InitYSDK() {
 }
 
 InitYSDK();
+<script>
 async function InitYSDK() {
     try {
         if (typeof YaGames === "undefined") {
-            throw new Error("YaGames is not defined. SDK failed to load.");
+            throw new Error("Yandex SDK script did not load.");
         }
 
         window.ysdk = await YaGames.init();
 
-        console.log("Yandex Games SDK initialized successfully!");
+        console.log("Yandex SDK initialized!");
 
     } catch (error) {
-        console.error("Yandex Games SDK initialization failed:", error);
+        console.error("Yandex SDK error:", error);
     }
 }
+</script>
+        <script>
         function InitGame() {
             console.log('Init Game Success');
             initGame = true;
