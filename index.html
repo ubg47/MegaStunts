@@ -252,23 +252,18 @@ async function InitYSDK() {
 }
 
 InitYSDK();
-   async function InitYSDK() {
+async function InitYSDK() {
     try {
         if (typeof YaGames === "undefined") {
-            console.error("Yandex Games SDK failed to load!");
-            StartUnityInstance_IfUnloaded();
-            return;
+            throw new Error("YaGames is not defined. SDK failed to load.");
         }
 
         window.ysdk = await YaGames.init();
 
-        console.log("Yandex Games SDK initialized!");
-
-        StartUnityInstance_IfUnloaded();
+        console.log("Yandex Games SDK initialized successfully!");
 
     } catch (error) {
-        console.error("Yandex SDK initialization failed:", error);
-        StartUnityInstance_IfUnloaded();
+        console.error("Yandex Games SDK initialization failed:", error);
     }
 }
         function InitGame() {
