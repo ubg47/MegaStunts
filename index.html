@@ -7,22 +7,30 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no"/>
 <link rel="stylesheet" href="./style.css"/>
 <script>
+window.ysdk = window.ysdk || null;
+
 (function () {
     const sdk = document.createElement("script");
 
     sdk.src = "https://yandex.ru/games/sdk/v2";
+    sdk.async = true;
 
-    sdk.onload = function () {
+    sdk.onload = async function () {
         if (typeof YaGames === "undefined") {
-            console.error("Yandex SDK loaded, but YaGames is unavailable.");
+            console.error("Yandex SDK failed to expose YaGames");
             return;
         }
 
-        InitYSDK();
+        try {
+            window.ysdk = await YaGames.init();
+            console.log("Yandex Games SDK initialized successfully!");
+        } catch (error) {
+            console.error("Yandex SDK initialization failed:", error);
+        }
     };
 
     sdk.onerror = function () {
-        console.error("Failed to load Yandex Games SDK.");
+        console.error("Could not download Yandex SDK");
     };
 
     document.head.appendChild(sdk);
